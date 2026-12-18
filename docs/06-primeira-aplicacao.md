@@ -3,9 +3,9 @@
 Este capítulo implanta uma aplicação web simples (Nginx) com 2 réplicas, exposta internamente via Service e externamente via Ingress. A versão básica não possui cabeçalhos anti‑cache – isso será adicionado no próximo passo.
 
 O manifesto utilizado cria:
-- **Deployment** `web-server` com 2 réplicas da imagem `nginx:alpine`.
-- **Service** `web-service` do tipo ClusterIP (porta 80).
-- **Ingress** `web-ingress` para o host `nginx.192.168.1.200.nip.io`.
+- **Deployment** `balanceamento-pods` com 2 réplicas da imagem `nginx:alpine`.
+- **Service** `balanceamento-pods` do tipo ClusterIP (porta 80).
+- **Ingress** `balanceamento-pods` para o host `balanceamento-pods.192.168.1.200.nip.io`.
 
 > **Nota:** Substitua `192.168.1.200` pelo IP do seu notebook, caso seja diferente.
 
@@ -13,29 +13,29 @@ O manifesto utilizado cria:
 
 ## 6.1. Criar o arquivo de manifesto básico
 
-1. Comando para criar o arquivo (dentro do diretório `manifests/` do repositório):
+1. Comando para criar o arquivo (dentro do diretório `manifests/balanceamento-pods/` do repositório):
 
 ```sh
-mkdir -p manifests
-nano manifests/app-basic.yaml
+mkdir -p manifests/balanceamento-pods
+nano manifests/balanceamento-pods/app-basic.yaml
 ```
 
-2. Conteúdo do arquivo `manifests/app-basic.yaml`:
+2. Conteúdo do arquivo `manifests/balanceamento-pods/app-basic.yaml`:
 
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: web-server
+  name: balanceamento-pods
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: nginx-teste
+      app: balanceamento-pods
   template:
     metadata:
       labels:
-        app: nginx-teste
+        app: balanceamento-pods
     spec:
       containers:
       - name: nginx
@@ -46,10 +46,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: web-service
+  name: balanceamento-pods
 spec:
   selector:
-    app: nginx-teste
+    app: balanceamento-pods
   ports:
     - protocol: TCP
       port: 80
@@ -58,17 +58,17 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: web-ingress
+  name: balanceamento-pods
 spec:
   rules:
-  - host: nginx.192.168.1.200.nip.io
+  - host: balanceamento-pods.192.168.1.200.nip.io
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: web-service
+            name: balanceamento-pods
             port:
               number: 80
 ```
@@ -77,7 +77,7 @@ spec:
 
 ```text
 Deployment: Cria 2 réplicas do nginx:alpine, cada uma escutando na porta 80.
-Service: Expõe as réplicas internamente no cluster através do selector app=nginx-teste.
+Service: Expõe as réplicas internamente no cluster através do selector app=balanceamento-pods.
 Ingress: Configura o controlador Traefik (já presente no K3s) para rotear requisições HTTP para o Service. O domínio nip.io resolve para o IP fornecido (192.168.1.200), tornando dispensável a configuração de DNS.
 ```
 
@@ -88,7 +88,7 @@ Ingress: Configura o controlador Traefik (já presente no K3s) para rotear requi
 1. Comando:
 
 ```sh
-kubectl apply -f manifests/app-basic.yaml
+kubectl apply -f manifests/balanceamento-pods/app-basic.yaml
 ```
 
 2. Descrição:
@@ -113,7 +113,7 @@ kubectl get deploy,svc,ingress -o wide
 3. Ver os pods em execução:
 
 ```sh
-kubectl get pods -l app=nginx-teste
+kubectl get pods -l app=balanceamento-pods
 ```
 
 4. Saída:
@@ -126,13 +126,13 @@ kubectl get pods -l app=nginx-teste
 1. Executar um pod temporário com `curl` e acessar o Service pelo nome:
 
 ```sh
-kubectl run -it --rm test-nginx --image=curlimages/curl --restart=Never -- curl -s http://web-service.default.svc.cluster.local
+kubectl run -it --rm test-nginx --image=curlimages/curl --restart=Never -- curl -s http://balanceamento-pods.default.svc.cluster.local
 ```
 
 2. Descrição:
 
 ```text
-O pod temporário fará uma requisição HTTP ao Service web-service no namespace default. A resposta será a página padrão do Nginx (não mostra o nome do pod). Repita o comando várias vezes para perceber o balanceamento (embora o conteúdo seja idêntico).
+O pod temporário fará uma requisição HTTP ao Service balanceamento-pods no namespace default. A resposta será a página padrão do Nginx (não mostra o nome do pod). Repita o comando várias vezes para perceber o balanceamento (embora o conteúdo seja idêntico).
 ```
 
 ---
@@ -142,13 +142,13 @@ O pod temporário fará uma requisição HTTP ao Service web-service no namespac
 1. No próprio notebook ou em qualquer máquina da mesma rede:
 
 ```sh
-curl -v http://nginx.192.168.1.200.nip.io
+curl -v http://balanceamento-pods.192.168.1.200.nip.io
 ```
 
 2. Descrição:
 
 ```text
-O Ingress roteará a requisição para o Service web-service, que por sua vez encaminhará para um dos pods. A resposta será a página padrão do Nginx. O cabeçalho de resposta não inclui o nome do pod (isso será adicionado no próximo passo).
+O Ingress roteará a requisição para o Service balanceamento-pods, que por sua vez encaminhará para um dos pods. A resposta será a página padrão do Nginx. O cabeçalho de resposta não inclui o nome do pod (isso será adicionado no próximo passo).
 ```
 
 3. Saída:
@@ -158,7 +158,7 @@ O Ingress roteará a requisição para o Service web-service, que por sua vez en
 
 ## 6.6. Acessar pelo navegador
 
-Abra o navegador e acesse `http://nginx.192.168.1.200.nip.io`. Atualize a página várias vezes. Devido ao keep‑alive (HTTP persistente), o navegador pode mostrar sempre o mesmo conteúdo, não evidenciando o balanceamento. O próximo passo resolve essa limitação com cabeçalhos anti‑cache e a inclusão do nome do pod na resposta.
+Abra o navegador e acesse `http://balanceamento-pods.192.168.1.200.nip.io`. Atualize a página várias vezes. Devido ao keep‑alive (HTTP persistente), o navegador pode mostrar sempre o mesmo conteúdo, não evidenciando o balanceamento. O próximo passo resolve essa limitação com cabeçalhos anti‑cache e a inclusão do nome do pod na resposta.
 
 ![alt text](../assets/06-primeira-aplicacao/saida-navegador.png)
 

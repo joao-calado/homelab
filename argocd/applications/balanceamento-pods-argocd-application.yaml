@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: web-server-argocd-application
+  name: balanceamento-pods-argocd-application
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/joao-calado/homelab.git
     targetRevision: main
-    path: manifests
+    path: manifests/balanceamento-pods
   destination:
     server: https://kubernetes.default.svc
     namespace: default

@@ -22,7 +22,7 @@ homelab/
 │   ├── root-app.yaml                                    # App of Apps (já existente)
 │   ├── applications/
 │   │   ├── argocd-ingress.yaml                          # IngressRoute do ArgoCD (já existente)
-│   │   ├── web-server-argocd-application.yaml           # nginx (já existente)
+│   │   ├── balanceamento-pods-argocd-application.yaml    # aplicação de balanceamento (já existente)
 │   │   ├── homelab-project-app.yaml                     # NOVA — gerencia o AppProject
 │   │   └── kubernetes-dashboard-argocd-application.yaml # NOVA — gerencia o Dashboard
 │   └── projects/
@@ -58,7 +58,7 @@ Adicionar ao `clusterResourceWhitelist`:
 
 **Objetivo:** Application que vigia `argocd/projects/` e aplica o AppProject. Torna o AppProject GitOps (sem `kubectl apply` manual).
 
-Segue o padrão do `web-server-argocd-application.yaml`:
+Segue o padrão do `balanceamento-pods-argocd-application.yaml`:
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1

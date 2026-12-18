@@ -78,20 +78,20 @@ argocd-server-*: Servidor HTTP/HTTPS (UI + API). Exposto via IngressRoute com TL
 
 ---
 
-## 11.3. Pods da aplicação (namespace `default`)
+## 11.3. Pods da aplicação de balanceamento (namespace `default`)
 
 1. Comando:
 
 ```sh
-kubectl get pods -l app=nginx-teste
+kubectl get pods -l app=balanceamento-pods
 ```
 
 Saída esperada:
 
 ```text
 NAME                           READY   STATUS    RESTARTS   AGE
-web-server-xxxxx-yyyyy         1/1     Running   0          1h
-web-server-xxxxx-zzzzz         1/1     Running   0          1h
+balanceamento-pods-xxxxx-yyyyy         1/1     Running   0          1h
+balanceamento-pods-xxxxx-zzzzz         1/1     Running   0          1h
 ```
 
 ---
@@ -101,7 +101,7 @@ web-server-xxxxx-zzzzz         1/1     Running   0          1h
 ```text
 Navegador (cliente)
        │
-       │ HTTP GET / → http://nginx.192.168.1.200.nip.io
+       │ HTTP GET / → http://balanceamento-pods.192.168.1.200.nip.io
        ▼
    Notebook (porta 80 – escutada pelo svclb-traefik)
        │
@@ -113,13 +113,13 @@ Navegador (cliente)
        ▼
    Pod traefik (namespace kube-system)
        │
-       │ Lê as regras do Ingress web-ingress (host: nginx.192.168.1.200.nip.io)
+       │ Lê as regras do Ingress balanceamento-pods (host: balanceamento-pods.192.168.1.200.nip.io)
        ▼
-   Service web-service (ClusterIP, porta 80, namespace default)
+   Service balanceamento-pods (ClusterIP, porta 80, namespace default)
        │
-       │ Balanceamento round‑robin entre os pods web-server
+       │ Balanceamento round‑robin entre os pods balanceamento-pods
        ▼
-   Pod web-server-xxxxx-yyyyy (ou o outro)
+   Pod balanceamento-pods-xxxxx-yyyyy (ou o outro)
        │
        │ Resposta HTML com cabeçalhos anti‑cache e X-Pod-Name
        ▼
@@ -197,12 +197,12 @@ Se muitos pods estiverem em `Pending` com eventos de `Insufficient memory`, `Ins
 ## 11.6. Arquitetura do cluster K3s (fluxo da requisição)
 ```mermaid
 graph LR
-    User((Usuário)) -->|HTTP GET nginx.192.168.1.200.nip.io| LB["svclb-traefik\n(pod, porta 80/443)"]
+    User((Usuário)) -->|HTTP GET balanceamento-pods.192.168.1.200.nip.io| LB["svclb-traefik\n(pod, porta 80/443)"]
     LB -->|encaminha| Traefik["Traefik pod\n(Ingress controller)"]
-    Traefik -->|lê regras do Ingress| Ingress[Ingress web-ingress]
-    Ingress -->|roteia para| SVC["Service web-service\n(ClusterIP)"]
-    SVC -->|balanceamento round-robin| Pod1[Pod web-server-1]
-    SVC -->|balanceamento round-robin| Pod2[Pod web-server-2]
+    Traefik -->|lê regras do Ingress| Ingress[Ingress balanceamento-pods]
+    Ingress -->|roteia para| SVC["Service balanceamento-pods\n(ClusterIP)"]
+    SVC -->|balanceamento round-robin| Pod1[Pod balanceamento-pods-1]
+    SVC -->|balanceamento round-robin| Pod2[Pod balanceamento-pods-2]
     Pod1 -->|resposta com cabeçalhos anti-cache| User
     Pod2 -->|resposta com cabeçalhos anti-cache| User
 ```
@@ -215,8 +215,8 @@ graph LR
 
 ```sh
 argocd app list                           # Ver status de todas as Applications
-argocd app get web-server-argocd-application     # Ver detalhes + erros
-argocd app sync web-server-argocd-application    # Forçar sincronização manual
+argocd app get balanceamento-pods-argocd-application     # Ver detalhes + erros
+argocd app sync balanceamento-pods-argocd-application    # Forçar sincronização manual
 ```
 
 ### Pods do Argo CD com problema

@@ -90,14 +90,15 @@ homelab/
 │   │   ├── argocd-ingress.yaml                          # IngressRoute (Secret criado manualmente)
 │   │   ├── homelab-project-app.yaml                     # Application → projects/ → AppProject
 │   │   ├── kubernetes-dashboard-argocd-application.yaml # Application → infrastructure/dashboard/
-│   │   └── web-server-argocd-application.yaml           # Application → manifests/ → ns default
+│   │   └── balanceamento-pods-argocd-application.yaml    # Application → manifests/balanceamento-pods/ → ns default
 │   ├── projects/
 │   │   └── homelab-project.yaml                         # Permissões (repositórios, CRDs Traefik, RBAC)
 │   └── root-app.yaml                                   # Application of Applications (bootstrap)
 ├── infrastructure/
 │   └── dashboard/                                       # Kubernetes Dashboard (GitOps)
 └── manifests/
-    └── app.yaml                                         # Deployment (replicas:2) + Service + Ingress
+    └── balanceamento-pods/
+        └── app.yaml                                     # Deployment (replicas:2) + Service + Ingress
 ```
 
 ### 10.3.1. AppProject (`argocd/projects/homelab-project.yaml`)
@@ -129,9 +130,9 @@ O arquivo `argocd/applications/argocd-ingress.yaml` (versionado) contém apenas 
 
 Application que gerencia todas as outras Applications na pasta `argocd/applications/`. Ela é o ponto de entrada — aplicada manualmente uma vez.
 
-### 10.3.4. Web Server Application (`argocd/applications/web-server-argocd-application.yaml`)
+### 10.3.4. Aplicação de teste de balanceamento (`argocd/applications/balanceamento-pods-argocd-application.yaml`)
 
-Application que aponta para a pasta `manifests/` no repositório e aplica os recursos no namespace `default`. Veja o arquivo em [argocd/applications/web-server-argocd-application.yaml](../../argocd/applications/web-server-argocd-application.yaml).
+Application que aponta para a pasta `manifests/balanceamento-pods/` no repositório e aplica os recursos no namespace `default`. Veja o arquivo em [argocd/applications/balanceamento-pods-argocd-application.yaml](../../argocd/applications/balanceamento-pods-argocd-application.yaml).
 
 ---
 
@@ -214,18 +215,18 @@ argocd app list
 NAME                      CLUSTER                         NAMESPACE  PROJECT  STATUS  HEALTH
 argocd-ingress            https://kubernetes.default.svc  argocd     homelab  Synced  Healthy
 root-app                  https://kubernetes.default.svc  argocd     homelab  Synced  Healthy
-web-server-argocd-application    https://kubernetes.default.svc  default    homelab  Synced  Healthy
+balanceamento-pods-argocd-application    https://kubernetes.default.svc  default    homelab  Synced  Healthy
 ```
 
 2. Ver pods da aplicação (namespace `default`):
 
 ```sh
-kubectl get pods -l app=nginx-teste
+kubectl get pods -l app=balanceamento-pods
 ```
 
 ```text
 NAME                           READY   STATUS    RESTARTS   AGE
-web-server-xxxxx-yyyyy         1/1     Running   0          1m
+balanceamento-pods-xxxxx-yyyyy         1/1     Running   0          1m
 ```
 
 3. Ver pods do Argo CD (namespace `argocd`):
@@ -234,10 +235,10 @@ web-server-xxxxx-yyyyy         1/1     Running   0          1m
 kubectl get pods -n argocd
 ```
 
-4. Testar aplicação nginx:
+4. Testar aplicação de balanceamento:
 
 ```sh
-curl -H "Host: nginx.192.168.1.200.nip.io" http://192.168.1.200
+curl -H "Host: balanceamento-pods.192.168.1.200.nip.io" http://192.168.1.200
 ```
 
 5. Acessar UI do Argo CD via navegador:
@@ -252,10 +253,10 @@ curl -H "Host: nginx.192.168.1.200.nip.io" http://192.168.1.200
 
 Recursos que existiam antes do Argo CD (criados com `kubectl apply -f`) precisam ser deletados. O Argo CD recriará tudo a partir do Git com self-heal.
 
-Se o manifesto estava no repositório (`manifests/app.yaml`):
+Se o manifesto estava no repositório (`manifests/balanceamento-pods/app.yaml`):
 
 ```sh
-kubectl delete -f manifests/app.yaml
+kubectl delete -f manifests/balanceamento-pods/app.yaml
 ```
 
 Se o manifesto estava em outro diretório (ex: `~/proj-k3s-app/app.yaml`):
@@ -267,7 +268,7 @@ kubectl delete -f ~/proj-k3s-app/app.yaml
 Verificar que o self-heal recriou os pods:
 
 ```sh
-kubectl get pods -l app=nginx-teste
+kubectl get pods -l app=balanceamento-pods
 ```
 
 > **A partir de agora:** nunca mais use `kubectl apply`. Toda alteração deve ser feita no Git, commitada e enviada.
@@ -276,11 +277,11 @@ kubectl get pods -l app=nginx-teste
 
 ## 10.8. Teste GitOps end-to-end
 
-1. Editar `manifests/app.yaml` localmente, alterando `replicas: 1` para `replicas: 2`.
+1. Editar `manifests/balanceamento-pods/app.yaml` localmente, alterando `replicas: 1` para `replicas: 2`.
 2. Commitar e enviar:
 
 ```sh
-git add manifests/app.yaml
+git add manifests/balanceamento-pods/app.yaml
 git commit -m "chore: Aumenta replicas para 2"
 git push origin main
 ```
@@ -288,13 +289,13 @@ git push origin main
 3. Aguardar até 60 segundos e verificar:
 
 ```sh
-kubectl get pods -l app=nginx-teste
+kubectl get pods -l app=balanceamento-pods
 ```
 
 ```text
 NAME                           READY   STATUS    RESTARTS   AGE
-web-server-xxxxx-yyyyy         1/1     Running   0          2m
-web-server-xxxxx-zzzzz         1/1     Running   0          5s
+balanceamento-pods-xxxxx-yyyyy         1/1     Running   0          2m
+balanceamento-pods-xxxxx-zzzzz         1/1     Running   0          5s
 ```
 
 ---
@@ -320,8 +321,8 @@ Após o restart, os pods devem sair de `Pending`.
 ### Application não sincroniza
 
 ```sh
-argocd app get web-server-argocd-application
-argocd app sync web-server-argocd-application
+argocd app get balanceamento-pods-argocd-application
+argocd app sync balanceamento-pods-argocd-application
 kubectl logs -n argocd -l app.kubernetes.io/name=argocd-application-controller --tail=50
 ```
 

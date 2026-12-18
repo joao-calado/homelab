@@ -10,7 +10,7 @@ Este repositório documenta **passo a passo** a construção de um laboratório 
 - Instalação e configuração do K3s com parâmetros personalizados.
 - Correção de problemas comuns de rede Wi-Fi (driver instável, DNS interno, power saving).
 - Watchdog automático para reciclar a conexão Wi-Fi quando ela trava.
-- Deployment de uma aplicação Nginx com anti‑cache no navegador e cabeçalhos de debug.
+- Deployment de uma aplicação Nginx com anti‑cache no navegador e cabeçalhos de debug para testar o balanceamento entre pods.
 - **GitOps com Argo CD** — migração de deploys manuais para GitOps com App of Apps, auto-sync, self-heal e UI exposta com TLS via Traefik.
 
 > 🎯 **Público-alvo:** entusiastas de infraestrutura, estudantes de Kubernetes e qualquer pessoa com um notebook sobrando que queira aprender na prática.
@@ -59,8 +59,8 @@ Este repositório documenta **passo a passo** a construção de um laboratório 
 
 ```bash
 git clone https://github.com/seu-usuario/homelab.git && cd homelab
-kubectl apply -f manifests/app.yaml
-# Acesse: http://nginx.192.168.1.200.nip.io
+kubectl apply -f manifests/balanceamento-pods/app.yaml
+# Acesse: http://balanceamento-pods.192.168.1.200.nip.io
 ```
 
 ### Pós-Argo CD (GitOps)
@@ -68,7 +68,7 @@ kubectl apply -f manifests/app.yaml
 Após instalar o Argo CD ([Capítulo 10](docs/10-gitops-argo-cd.md)), toda alteração é feita via Git:
 
 ```bash
-git add manifests/app.yaml
+git add manifests/balanceamento-pods/app.yaml
 git commit -m "minha alteração"
 git push origin main
 # Argo CD sincroniza automaticamente em até 60s

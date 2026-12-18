@@ -94,16 +94,16 @@ kubectl logs -f <nome-do-pod> --tail=20
 --tail=20: Mostra apenas as últimas 20 linhas antes de começar a seguir.
 ```
 
-1. Comando para ver logs de todos os pods com a label `app=nginx-teste` (útil para o deployment `web-server`):
+1. Comando para ver logs de todos os pods com a label `app=balanceamento-pods` (útil para o deployment `balanceamento-pods`):
 
 ```sh
-kubectl logs -f -l app=nginx-teste --prefix --tail=1
+kubectl logs -f -l app=balanceamento-pods --prefix --tail=1
 ```
 
 2. Descrição:
 
 ```text
--l app=nginx-teste: Seleciona pods com essa label.
+-l app=balanceamento-pods: Seleciona pods com essa label.
 --prefix: Adiciona o nome do pod antes de cada linha de log.
 --tail=1: Mostra apenas a última linha de cada pod (evita poluição).
 ```
@@ -127,7 +127,7 @@ O describe é a ferramenta mais importante para diagnosticar problemas: mostra a
 1. Comando para descrever um deployment:
 
 ```sh
-kubectl describe deployment web-server
+kubectl describe deployment balanceamento-pods
 ```
 
 2. Descrição:
@@ -172,7 +172,7 @@ kubectl get events -A -w
 1. Comando:
 
 ```sh
-kubectl rollout status deployment/web-server
+kubectl rollout status deployment/balanceamento-pods
 ```
 
 2. Descrição:
@@ -184,7 +184,7 @@ Mostra o progresso da atualização (ou rollback) do deployment. Aguarda até qu
 1. Comando para ver o histórico de revisões do deployment:
 
 ```sh
-kubectl rollout history deployment/web-server
+kubectl rollout history deployment/balanceamento-pods
 ```
 
 2. Descrição:

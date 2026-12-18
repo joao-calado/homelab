@@ -6,10 +6,10 @@ Este capítulo cobre as operações mais comuns do dia a dia: escalar aplicaçõ
 
 ## 9.1. Escalar réplicas
 
-1. Comando para aumentar (ou reduzir) o número de réplicas do deployment `web-server`:
+1. Comando para aumentar (ou reduzir) o número de réplicas do deployment `balanceamento-pods`:
 
 ```sh
-kubectl scale deployment web-server --replicas=3
+kubectl scale deployment balanceamento-pods --replicas=3
 ```
 
 2. Descrição:
@@ -22,7 +22,7 @@ O Kubernetes criará ou removerá pods automaticamente para atingir o número de
 **Verificar**:
 
 ```sh
-kubectl get pods -l app=nginx-teste
+kubectl get pods -l app=balanceamento-pods
 ```
 
 ---
@@ -34,7 +34,7 @@ kubectl get pods -l app=nginx-teste
 1. Comando:
 
 ```sh
-kubectl rollout restart deployment web-server
+kubectl rollout restart deployment balanceamento-pods
 ```
 
 2. Descrição:
@@ -46,7 +46,7 @@ Realiza um rolling restart: termina os pods gradualmente e cria novos, sem downt
 **Acompanhar o progresso**:
 
 ```sh
-kubectl rollout status deployment/web-server
+kubectl rollout status deployment/balanceamento-pods
 ```
 
 ---
@@ -115,16 +115,16 @@ Após editar, sempre execute `sudo systemctl daemon-reload` e reinicie o serviç
 
 ## 9.6. Remover a aplicação
 
-1. Remover todos os recursos definidos no manifesto `app.yaml` (Deployment, Service, Ingress):
+1. Remover todos os recursos definidos no manifesto `manifests/balanceamento-pods/app.yaml` (Deployment, Service, Ingress):
 
 ```sh
-kubectl delete -f manifests/app.yaml
+kubectl delete -f manifests/balanceamento-pods/app.yaml
 ```
 
 2. Para remover apenas o deployment (os serviços e ingress permanecem, mas sem pods para responder):
 
 ```sh
-kubectl delete deployment web-server
+kubectl delete deployment balanceamento-pods
 ```
 
 3. Descrição:

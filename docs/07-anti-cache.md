@@ -11,24 +11,24 @@ A versão básica da aplicação tem uma limitação: o navegador utiliza keep�
 
 ## 7.1. Manifiesto final (com anti‑cache)
 
-O Deployment abaixo já incorpora todas as melhorias. O arquivo completo está no repositório como `manifests/app.yaml`.
+O Deployment abaixo já incorpora todas as melhorias. O arquivo completo está no repositório como `manifests/balanceamento-pods/app.yaml`.
 
-1. Conteúdo do `manifests/app.yaml`:
+1. Conteúdo do `manifests/balanceamento-pods/app.yaml`:
 
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: web-server
+  name: balanceamento-pods
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: nginx-teste
+      app: balanceamento-pods
   template:
     metadata:
       labels:
-        app: nginx-teste
+        app: balanceamento-pods
     spec:
       containers:
       - name: nginx
@@ -71,10 +71,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: web-service
+  name: balanceamento-pods
 spec:
   selector:
-    app: nginx-teste
+    app: balanceamento-pods
   ports:
     - protocol: TCP
       port: 80
@@ -83,17 +83,17 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: web-ingress
+  name: balanceamento-pods
 spec:
   rules:
-  - host: nginx.192.168.1.200.nip.io
+  - host: balanceamento-pods.192.168.1.200.nip.io
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: web-service
+            name: balanceamento-pods
             port:
               number: 80
 ```
@@ -101,7 +101,7 @@ spec:
 2. Aplicar o manifesto:
 
 ```sh
-kubectl apply -f manifests/app.yaml
+kubectl apply -f manifests/balanceamento-pods/app.yaml
 ```
 
 Descrição:
@@ -157,7 +157,7 @@ X-Pod-Name: <nome> → Cabeçalho personalizado que identifica qual pod responde
 1. Comando:
 
 ```sh
-curl -I http://nginx.192.168.1.200.nip.io
+curl -I http://balanceamento-pods.192.168.1.200.nip.io
 ```
 
 2. Exemplo de saída:
@@ -167,7 +167,7 @@ HTTP/1.1 200 OK
 Cache-Control: no-cache, no-store, must-revalidate
 Pragma: no-cache
 Expires: 0
-X-Pod-Name: web-server-abcde-12345
+X-Pod-Name: balanceamento-pods-abcde-12345
 ...
 ```
 
@@ -177,7 +177,7 @@ Repita o comando algumas vezes. O valor de `X-Pod-Name` deve alternar entre os d
 
 ## 7.4. Testar no navegador
 
-1. Abra o navegador e acesse `http://nginx.192.168.1.200.nip.io`.  
+1. Abra o navegador e acesse `http://balanceamento-pods.192.168.1.200.nip.io`.  
 2. Abra as ferramentas de desenvolvedor (F12) → aba **Network**.  
 3. Atualize a página com **Ctrl+F5** (recarga forçada, ignorando caches).  
 4. Clique na requisição principal e examine os cabeçalhos de resposta:  
@@ -193,8 +193,8 @@ Cada atualização forçada (ou uma nova aba) deve trazer um pod diferente, conf
 sequenceDiagram
     participant N as Navegador
     participant T as Traefik
-    participant P1 as Pod web-server-1
-    participant P2 as Pod web-server-2
+    participant P1 as Pod balanceamento-pods-1
+    participant P2 as Pod balanceamento-pods-2
 
     Note over N,P2: Sem anti-cache (keep-alive)
     N->>T: GET / (primeira vez)
@@ -206,10 +206,10 @@ sequenceDiagram
     Note over N,P2: Com anti-cache (cabeçalhos forçam nova conexão)
     N->>T: GET / (com Cache-Control: no-cache)
     T->>P2: encaminha (balanceador escolhe)
-    P2-->>N: X-Pod-Name: web-server-2
+    P2-->>N: X-Pod-Name: balanceamento-pods-2
     N->>T: GET / (nova requisição, nova conexão)
     T->>P1: escolhe outro pod
-    P1-->>N: X-Pod-Name: web-server-1
+    P1-->>N: X-Pod-Name: balanceamento-pods-1
 ```
 
 ---
