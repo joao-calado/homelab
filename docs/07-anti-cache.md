@@ -1,5 +1,7 @@
 # 7. Anti‑cache e cabeçalho X‑Pod‑Name
 
+> **Nota:** esta é a aplicação de teste de balanceamento entre pods (`balanceamento-pods`). A aplicação `anexa-txt`, que testa PVC com upload e listagem de arquivos `.txt`, está no [Capítulo 13](13-pvc-upload.md).
+
 A versão básica da aplicação tem uma limitação: o navegador utiliza keep‑alive (conexões HTTP persistentes), então parece que sempre o mesmo pod responde, mascarando o balanceamento de carga. Além disso, o conteúdo HTML é idêntico em todos os pods, dificultando a depuração.
 
 **Solução:**  

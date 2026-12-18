@@ -11,6 +11,7 @@ Este repositório documenta **passo a passo** a construção de um laboratório 
 - Correção de problemas comuns de rede Wi-Fi (driver instável, DNS interno, power saving).
 - Watchdog automático para reciclar a conexão Wi-Fi quando ela trava.
 - Deployment de uma aplicação Nginx com anti‑cache no navegador e cabeçalhos de debug para testar o balanceamento entre pods.
+- Aplicação Python `anexa-txt` para testar PVC com upload e listagem de arquivos `.txt`.
 - **GitOps com Argo CD** — migração de deploys manuais para GitOps com App of Apps, auto-sync, self-heal e UI exposta com TLS via Traefik.
 
 > 🎯 **Público-alvo:** entusiastas de infraestrutura, estudantes de Kubernetes e qualquer pessoa com um notebook sobrando que queira aprender na prática.
@@ -45,6 +46,7 @@ Este repositório documenta **passo a passo** a construção de um laboratório 
 10. [GitOps com Argo CD](docs/10-gitops-argo-cd.md) – instalação do Argo CD, App of Apps e exposição da UI com TLS.
 11. [Estado atual e diagnóstico](docs/11-status-atual.md) – fluxo de requisição e troubleshooting.
 12. [Kubernetes Dashboard via GitOps](docs/12-kubernetes-dashboard.md) – Dashboard oficial gerenciado pelo Argo CD.
+13. [Teste de PVC e upload](docs/13-pvc-upload.md) – aplicação Python `anexa-txt` para upload e listagem de `.txt` em um PVC persistente.
 
 ---
 

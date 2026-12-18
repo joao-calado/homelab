@@ -90,15 +90,20 @@ homelab/
 │   │   ├── argocd-ingress.yaml                          # IngressRoute (Secret criado manualmente)
 │   │   ├── homelab-project-app.yaml                     # Application → projects/ → AppProject
 │   │   ├── kubernetes-dashboard-argocd-application.yaml # Application → infrastructure/dashboard/
-│   │   └── balanceamento-pods-argocd-application.yaml    # Application → manifests/balanceamento-pods/ → ns default
+│   │   ├── balanceamento-pods-argocd-application.yaml    # Application → manifests/balanceamento-pods/ → ns default
+│   │   └── anexa-txt-argocd-application.yaml             # Application → manifests/anexa-txt/ → ns anexa-txt
 │   ├── projects/
 │   │   └── homelab-project.yaml                         # Permissões (repositórios, CRDs Traefik, RBAC)
 │   └── root-app.yaml                                   # Application of Applications (bootstrap)
 ├── infrastructure/
 │   └── dashboard/                                       # Kubernetes Dashboard (GitOps)
 └── manifests/
-    └── balanceamento-pods/
-        └── app.yaml                                     # Deployment (replicas:2) + Service + Ingress
+    ├── balanceamento-pods/
+    │   └── app.yaml                                     # Deployment (replicas:2) + Service + Ingress
+    └── anexa-txt/
+        ├── app.yaml                                     # PVC + Deployment + Service + Ingress
+        ├── kustomization.yaml                           # ConfigMap gerado a partir de server.py
+        └── server.py                                    # aplicação Python (stdlib)
 ```
 
 ### 10.3.1. AppProject (`argocd/projects/homelab-project.yaml`)
